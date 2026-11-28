@@ -35,6 +35,22 @@ test("loads the selected player on activation and retains the external link", as
   await expect(card.getByRole("link", { name: /YouTube/ })).toHaveAttribute("href", /Plezfe5zY1Y/);
 });
 
+test("English credit roles stay on one line in narrow two-column layouts", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/manfredsun-personal-page/en/music-portfolio/");
+  await expect(page.locator(".music-card__credits dt").filter({ hasText: "Composition" }).first()).toBeVisible();
+  const wrappedRoles = await page.locator(".music-card__credits dt").evaluateAll((roles) =>
+    roles.filter((role) => {
+      const range = document.createRange();
+      range.selectNodeContents(role);
+      return range.getClientRects().length !== 1 ||
+        range.getBoundingClientRect().right > role.closest(".music-card")!.getBoundingClientRect().right;
+    }).map((role) => role.textContent),
+  );
+  expect(wrappedRoles).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
 for (const width of [375, 768, 1440]) {
   test(`layout and accessibility at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
