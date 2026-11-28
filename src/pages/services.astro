@@ -5,10 +5,13 @@ import Copy from "../components/Copy.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { arrangementServiceId, getServices, serviceDetails } from "../data/services";
 import { contactInquiryId } from "../data/site";
+import { isEnglish } from "../utils/locales";
+import { english } from "../i18n/english";
 const services = (await getServices()).sort((a, b) => Number(b.id === arrangementServiceId) - Number(a.id === arrangementServiceId));
 const contactPath = sitePath(`/contact/#${contactInquiryId}`);
 const posterPath = sitePath("/images/services/commission-price-list.jpg");
 const priceNumber = new Intl.NumberFormat("zh-TW");
+const showEnglish = isEnglish(Astro.url.pathname);
 ---
 
 <BaseLayout
@@ -43,7 +46,9 @@ const priceNumber = new Intl.NumberFormat("zh-TW");
             {details && <dl class="service-delivery">
               {isArrangement && price ? <>
                 <dt>編曲一首多少錢？</dt>
-                <dd>單曲編曲參考價為每{price.unit}新台幣 {amount} 元，交付{details.deliverables}。實際報價依編制、工作量與所需版本確認。</dd>
+                <dd>{showEnglish
+                  ? `The reference price is NT$${amount} per song, with ${english(details.deliverables).toLowerCase()} delivered. Quotes depend on the instrumentation, workload and versions required.`
+                  : `單曲編曲參考價為每${price.unit}新台幣 ${amount} 元，交付${details.deliverables}。實際報價依編制、工作量與所需版本確認。`}</dd>
               </> : <>
                 <dt>可交付內容</dt>
                 <dd>{details.deliverables}</dd>

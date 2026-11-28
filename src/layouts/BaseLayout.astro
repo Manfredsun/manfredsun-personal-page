@@ -1,5 +1,6 @@
 ---
 import { sitePath } from "../utils/paths";
+import { englishPath, isEnglish } from "../utils/locales";
 import PreviewControls from "../components/PreviewControls.astro";
 import { site } from "../data/site";
 import Header from "../components/Header.astro";
@@ -22,13 +23,16 @@ const {
   noindex = false,
 } = Astro.props;
 
-const canonical = new URL(sitePath(canonicalPath), Astro.site);
+const english = isEnglish(Astro.url.pathname);
+const chineseUrl = new URL(sitePath(canonicalPath), Astro.site);
+const englishUrl = new URL(sitePath(englishPath(canonicalPath)), Astro.site);
+const canonical = english ? englishUrl : chineseUrl;
 const shareImage = site.social_image.trim() || image;
 const socialImage = shareImage ? new URL(sitePath(shareImage), Astro.site) : undefined;
 ---
 
 <!doctype html>
-<html lang="zh-Hant">
+<html lang={english ? "en" : "zh-Hant"}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -37,6 +41,11 @@ const socialImage = shareImage ? new URL(sitePath(shareImage), Astro.site) : und
     <meta name="theme-color" content="#0E0E10" media="(prefers-color-scheme: dark)" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
+    {!noindex && <>
+      <link rel="alternate" hreflang="zh-Hant" href={chineseUrl} />
+      <link rel="alternate" hreflang="en" href={englishUrl} />
+      <link rel="alternate" hreflang="x-default" href={chineseUrl} />
+    </>}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -49,7 +58,7 @@ const socialImage = shareImage ? new URL(sitePath(shareImage), Astro.site) : und
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳至主要內容</a>
-    <Header />
+    <Header languageHref={english ? chineseUrl.pathname : englishUrl.pathname} english={english} />
     <main id="main-content" tabindex="-1">
       <slot />
     </main>

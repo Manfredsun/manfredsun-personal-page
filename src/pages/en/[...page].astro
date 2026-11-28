@@ -1,0 +1,38 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import { publicPages } from "../../utils/locales";
+import Home from "../index.astro";
+import About from "../about.astro";
+import Images from "../ai-images.astro";
+import Videos from "../ai-videos.astro";
+import Contact from "../contact.astro";
+import Credits from "../credits.astro";
+import Live from "../live-performance.astro";
+import Music from "../music-portfolio.astro";
+import Product from "../product.astro";
+import Services from "../services.astro";
+import Scores from "../sheet-music.astro";
+import NotFound from "../404.astro";
+import Works from "../works.astro";
+import Work from "../works/[slug].astro";
+
+export async function getStaticPaths() {
+  const works = await getCollection("works", ({ data }) => data.case_study && data.verification === "verified");
+  return [
+    ...publicPages.map((path) => ({ params: { page: path === "/" ? undefined : path.slice(1, -1) }, props: {} })),
+    { params: { page: "404" }, props: {} },
+    { params: { page: "works" }, props: {} },
+    ...works.map((work) => ({ params: { page: `works/${work.data.slug}` }, props: { work } })),
+  ];
+}
+
+interface Props { work?: CollectionEntry<"works"> }
+const { work } = Astro.props;
+const pages = {
+  home: Home, about: About, "ai-images": Images, "ai-videos": Videos, contact: Contact,
+  credits: Credits, "live-performance": Live, "music-portfolio": Music, product: Product,
+  services: Services, "sheet-music": Scores, "404": NotFound, works: Works,
+};
+const Page = pages[(Astro.params.page ?? "home") as keyof typeof pages];
+---
+{work ? <Work work={work} /> : <Page />}

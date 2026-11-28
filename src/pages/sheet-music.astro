@@ -39,7 +39,7 @@ const ensembles: Record<string, string> = { Band: "樂隊", Solo: "獨奏", "Two
       card.hidden = filter.value !== "all" && card.dataset.scoreFormat !== filter.value;
       if (!card.hidden) visible++;
     }
-    if (count) count.textContent = `共 ${visible} 份樂譜`;
+    if (count) count.textContent = document.documentElement.lang === "en" ? `${visible} ${visible === 1 ? "score" : "scores"}` : `共 ${visible} 份樂譜`;
   });
 </script>
 <style>

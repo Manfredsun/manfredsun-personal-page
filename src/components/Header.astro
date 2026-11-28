@@ -1,8 +1,11 @@
 ---
 import { sitePath } from "../utils/paths";
 import { navigation as navItems, ui } from "../data/ui";
+import { pagePath } from "../utils/locales";
 
-const currentPath = Astro.url.pathname.slice(import.meta.env.BASE_URL.replace(/\/$/, "").length) || "/";
+interface Props { languageHref: string; english: boolean }
+const { languageHref, english } = Astro.props;
+const currentPath = pagePath(Astro.url.pathname);
 ---
 
 <header class="site-header" data-header>
@@ -26,16 +29,21 @@ const currentPath = Astro.url.pathname.slice(import.meta.env.BASE_URL.replace(/\
     </ul>
   </nav>
 
+  <div class="header-actions">
+  <a class="language-link" href={languageHref} lang={english ? "zh-Hant" : "en"} hreflang={english ? "zh-Hant" : "en"} data-language-switch>{english ? "繁體中文" : "English"}</a>
   <button
     class="menu-button"
     type="button"
     aria-expanded="false"
     aria-controls="mobile-menu"
     data-menu-button
+    data-menu-open-label={ui.menu}
+    data-menu-close-label={ui.closeMenu}
   >
     <span class="menu-button__label">{ui.menu}</span>
     <span class="menu-button__icon" aria-hidden="true"><i></i><i></i></span>
   </button>
+  </div>
 
   <div class="mobile-menu" id="mobile-menu" aria-hidden="true" inert data-mobile-menu>
     <nav aria-label={ui.mobileNavigation}>
@@ -57,19 +65,28 @@ const currentPath = Astro.url.pathname.slice(import.meta.env.BASE_URL.replace(/\
 </header>
 
 <script>
-  import { ui } from "../data/ui";
   const header = document.querySelector("[data-header]");
   const button = header?.querySelector<HTMLButtonElement>("[data-menu-button]");
   const menu = header?.querySelector<HTMLElement>("[data-mobile-menu]");
   const pageContent = document.querySelector<HTMLElement>("main");
   const footer = document.querySelector<HTMLElement>("footer");
+  const languageLink = header?.querySelector<HTMLAnchorElement>("[data-language-switch]");
+  if (languageLink) {
+    const destination = new URL(languageLink.href);
+    const syncHash = () => {
+      destination.hash = window.location.hash;
+      languageLink.href = destination.href;
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+  }
 
   if (header && button && menu) {
     const setMenu = (open: boolean) => {
       header.toggleAttribute("data-menu-open", open);
       document.body.classList.toggle("menu-open", open);
       button.setAttribute("aria-expanded", String(open));
-      button.querySelector(".menu-button__label")!.textContent = open ? ui.closeMenu : ui.menu;
+      button.querySelector(".menu-button__label")!.textContent = (open ? button.dataset.menuCloseLabel : button.dataset.menuOpenLabel) ?? "";
       menu.setAttribute("aria-hidden", String(!open));
       menu.inert = !open;
       if (pageContent) pageContent.inert = open;
@@ -195,6 +212,16 @@ const currentPath = Astro.url.pathname.slice(import.meta.env.BASE_URL.replace(/\
   .menu-button,
   .mobile-menu {
     display: none;
+  }
+
+  .header-actions { position: relative; z-index: 2; display: flex; align-items: center; gap: 1rem; min-width: 0; }
+  .language-link { display: inline-flex; min-height: 2.75rem; align-items: center; font-size: .875rem; font-weight: 700; white-space: nowrap; }
+  [data-menu-open] .language-link { color: #f5f5f7; }
+  :global(html[lang="en"]) .desktop-nav a { letter-spacing: 0; padding-inline: .3rem; }
+  :global(html[lang="en"]) .site-header { gap: .8rem; }
+  @media (max-width: 27rem) {
+    .header-actions { gap: .65rem; }
+    .language-link { white-space: normal; }
   }
 
   @media (min-width: 80.01rem) and (max-width: 105rem) {
