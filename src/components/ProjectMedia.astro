@@ -7,7 +7,7 @@ interface Props { work: CollectionEntry<"works">; }
 const { work } = Astro.props;
 const { data } = work;
 const galleryTitle = data.slug === "after-swiping-right"
-  ? (isEnglish(Astro.url.pathname) ? "Production Stills" : "劇照")
+  ? (isEnglish(Astro.url.pathname) ? "Performance" : "劇照")
   : "作品圖片";
 ---
 {data.gallery.length > 0 ? <section class="project-media" aria-label={galleryTitle}>
