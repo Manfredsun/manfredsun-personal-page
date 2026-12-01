@@ -1,13 +1,17 @@
 ---
 import { sitePath } from "../utils/paths";
+import { isEnglish } from "../utils/locales";
 import type { CollectionEntry } from "astro:content";
 import EmptySlot from "./EmptySlot.astro";
 interface Props { work: CollectionEntry<"works">; }
 const { work } = Astro.props;
 const { data } = work;
+const galleryTitle = data.slug === "after-swiping-right"
+  ? (isEnglish(Astro.url.pathname) ? "Production Stills" : "劇照")
+  : "作品圖片";
 ---
-{data.gallery.length > 0 ? <section class="project-media" aria-label="作品圖片">
-  <h2>作品圖片</h2><div class="project-gallery">
+{data.gallery.length > 0 ? <section class="project-media" aria-label={galleryTitle}>
+  <h2>{galleryTitle}</h2><div class="project-gallery">
     {data.gallery.map((item) => <figure><img src={sitePath(item.src)} alt={item.alt} width={item.width || 1600} height={item.height || 1000} loading="lazy" decoding="async" />{item.caption && <figcaption>{item.caption}</figcaption>}</figure>)}
   </div>
 </section> : <EmptySlot label="作品圖片" source={`src/content/works/${data.slug}.md → gallery`} />}
