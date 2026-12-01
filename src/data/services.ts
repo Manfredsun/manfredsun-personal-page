@@ -9,12 +9,10 @@ export const serviceDetails: Record<string, {
 }> = {
   "services/composition": {
     deliverables: "歌詞、旋律或配合影像與舞台的原創音樂",
-    price: { label: "旋律＋歌詞", amount: 3000, unit: "首" },
     examples: [{ label: "《日落時》作曲案例", path: "/works/sunset-yuki-law/" }],
   },
   [arrangementServiceId]: {
     deliverables: "編曲音檔",
-    price: { amount: 5000, unit: "首" },
     examples: [{ label: "范卓賢 Jacky Fcy 編曲作品選集", path: "/works/jacky-fcy-selected-works/" }],
   },
   "services/music-production": {
@@ -55,7 +53,6 @@ export const serviceDetails: Record<string, {
   },
   "services/score-preparation": {
     deliverables: "總譜、分譜、和弦譜或主旋律譜",
-    price: { label: "和弦譜、樂器伴奏譜或 Lead Sheet", amount: 500, unit: "個" },
     examples: [{ label: "查看樂譜作品", path: "/sheet-music/" }],
   },
 };

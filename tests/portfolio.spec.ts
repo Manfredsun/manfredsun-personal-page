@@ -58,7 +58,7 @@ test("selected works show a year range while individual works keep their own yea
   await expect(page.locator(".case-study__metadata").getByText("2023", { exact: true })).toBeVisible();
 });
 
-test("mobile visitors can compare the arrangement price and examples and reach the inquiry email", async ({ page }) => {
+test("mobile visitors can view custom quotes and arrangement examples and reach the inquiry email", async ({ page }) => {
   test.skip(!contactReady, "Public email is required for the inquiry journey");
   const base = "/manfredsun-personal-page";
   await page.setViewportSize({ width: 375, height: 812 });
@@ -68,9 +68,12 @@ test("mobile visitors can compare the arrangement price and examples and reach t
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", title);
   const arrangement = page.locator(".service-card").first();
   await expect(arrangement.getByRole("heading", { name: "編曲", exact: true })).toBeVisible();
-  await expect(arrangement.locator(".service-price")).toHaveText("NT$5,000／首");
-  await expect(arrangement.getByText("編曲一首多少錢？", { exact: true })).toBeVisible();
-  await expect(arrangement.locator(".service-delivery dd")).toContainText("每首新台幣 5,000 元，交付編曲音檔");
+  for (const name of ["編曲", "詞曲創作", "樂譜製作"]) {
+    const card = page.locator(".service-card").filter({ has: page.getByRole("heading", { name, exact: true }) });
+    await expect(card.locator(".service-price")).toHaveText("個別報價");
+  }
+  await expect(arrangement.locator(".service-delivery dd")).toHaveText("編曲音檔");
+  await expect(page.getByRole("link", { name: /查看完整價目表/ })).toHaveCount(0);
   const liveSound = page.locator(".service-card").filter({ has: page.getByRole("heading", { name: "音場設計", exact: true }) });
   await expect(liveSound.locator(".service-price")).toHaveText("個別報價");
   await expect(liveSound.getByRole("link", { name: "《達克比出任務》" })).toHaveAttribute("href", `${base}/works/duckbill-mission/`);
