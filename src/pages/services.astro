@@ -8,7 +8,6 @@ import { contactInquiryId } from "../data/site";
 import { isEnglish } from "../utils/locales";
 const services = (await getServices()).sort((a, b) => Number(b.id === arrangementServiceId) - Number(a.id === arrangementServiceId));
 const contactPath = sitePath(`/contact/#${contactInquiryId}`);
-const priceNumber = new Intl.NumberFormat("zh-TW");
 const showEnglish = isEnglish(Astro.url.pathname);
 ---
 
@@ -29,18 +28,13 @@ const showEnglish = isEnglish(Astro.url.pathname);
   </section>
   <section id="service-list" class="services-section shell" aria-labelledby="service-list-title">
     <h2 id="service-list-title" class="section-title">服務項目</h2>
-    <p class="services-price-note">價目以新台幣（TWD）計，僅供參考。實際報價以雙方確認為準。</p>
     <div class="services-grid">
       {services.map((service) => {
         const details = serviceDetails[service.id];
-        const price = details?.price;
-        const amount = price && priceNumber.format(price.amount);
         return (
           <article class="service-card">
             <h3>{service.data.title}</h3>
-            <p class="service-price">
-              {price ? <><strong>NT${amount}／{price.unit}</strong>{price.label && <span>{price.label}</span>}</> : "個別報價"}
-            </p>
+            <p class="service-price">個別報價</p>
             <Copy name={service.id} label={service.data.title} class="service-summary" />
             {details && <dl class="service-delivery">
               <dt>可交付內容</dt>
@@ -84,7 +78,6 @@ const showEnglish = isEnglish(Astro.url.pathname);
   .services-section { padding-block-start: clamp(2rem, 5vw, 4rem); }
   #service-list { scroll-margin-top: var(--header-height); }
   .services-section .section-title { font-size: clamp(1.75rem, 3.5vw, 3rem); }
-  .services-price-note { margin: .75rem 0 1.5rem; color: var(--muted-ink); }
   .services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
   .service-card {
     display: flex;
@@ -106,8 +99,6 @@ const showEnglish = isEnglish(Astro.url.pathname);
   .service-card :global(.service-summary) { color: var(--muted-ink); margin-top: .75rem; }
   .service-card :global(.service-summary p) { margin: 0; }
   .service-price { margin: .75rem 0 0; color: var(--accent); font-weight: 700; }
-  .service-price strong { font-size: 1.25rem; }
-  .service-price span { display: block; color: var(--muted-ink); font-size: .9rem; font-weight: 400; }
   .service-delivery { margin: auto 0 0; padding-top: 1.25rem; }
   .service-delivery dt { border-top: 1px solid var(--separator); padding-top: .85rem; }
   .service-delivery dd, .services-terms dd { margin: 0; color: var(--muted-ink); }

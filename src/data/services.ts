@@ -4,7 +4,6 @@ export const arrangementServiceId = "services/arrangement";
 
 export const serviceDetails: Record<string, {
   deliverables: string;
-  price?: { label?: string; amount: number; unit: string };
   examples?: { label: string; path: string; description?: string }[];
 }> = {
   "services/composition": {
@@ -49,7 +48,6 @@ export const serviceDetails: Record<string, {
   },
   "services/sound-design": {
     deliverables: "完成清理、音量平衡或混音的音檔",
-    price: { label: "後製混音", amount: 1000, unit: "軌" },
   },
   "services/score-preparation": {
     deliverables: "總譜、分譜、和弦譜或主旋律譜",
