@@ -6,7 +6,8 @@ import EmptySlot from "./EmptySlot.astro";
 interface Props { work: CollectionEntry<"works">; }
 const { work } = Astro.props;
 const { data } = work;
-const galleryTitle = data.slug === "after-swiping-right"
+const isPerformanceGallery = data.slug === "after-swiping-right" || data.slug === "galangal-lemongrass-poppies";
+const galleryTitle = isPerformanceGallery
   ? (isEnglish(Astro.url.pathname) ? "Performance" : "劇照")
   : "作品圖片";
 ---

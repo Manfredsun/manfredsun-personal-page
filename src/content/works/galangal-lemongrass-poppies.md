@@ -109,7 +109,23 @@ hero_image: "/media/galangal-lemongrass-poppies/poster.jpg"
 hero_alt: "《南薑．香茅．罌粟花》演出海報"
 cover: "/images/works/galangal-lemongrass-poppies.jpg"
 cover_alt: "《南薑．香茅．罌粟花》作品封面"
-gallery: []
+gallery:
+  - src: "/media/galangal-lemongrass-poppies/stills/01.jpg"
+    alt: "演員分站舞台各處，背景投映藍光照射的樹林。"
+    width: 1440
+    height: 960
+  - src: "/media/galangal-lemongrass-poppies/stills/02.jpg"
+    alt: "紅光下，一名演員跪坐在舞台前方，另一名站在後方。"
+    width: 2048
+    height: 1365
+  - src: "/media/galangal-lemongrass-poppies/stills/03.jpg"
+    alt: "演員與製作團隊在舞台上合照。"
+    width: 2048
+    height: 1536
+  - src: "/media/galangal-lemongrass-poppies/stills/04.jpg"
+    alt: "演員的剪影立在舞台上，背後投映一片罌粟花田。"
+    width: 2048
+    height: 1365
 media:
   - label: "0315 白象組曲2"
     url: "/media/galangal-lemongrass-poppies/track-01.mp3"
