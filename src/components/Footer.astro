@@ -2,10 +2,12 @@
 import { ui } from "../data/ui";
 import { sitePath } from "../utils/paths";
 import { site } from "../data/site";
+import { isEnglish } from "../utils/locales";
+const showEnglish = isEnglish(Astro.url.pathname);
 ---
 <footer class="site-footer">
   <div class="shell site-footer__grid">
-    <p class="site-footer__name">{site.name}<br /><span>{site.alternate_name}</span></p>
+    <p class="site-footer__name">{showEnglish ? site.alternate_name : <>{site.name}<br /><span>{site.alternate_name}</span></>}</p>
     <p>{site.roles}<br />{site.theatre_role}</p>
     <div>
       <a href={sitePath("/contact/")}>{ui.contact} <span aria-hidden="true">↗</span></a>

@@ -9,6 +9,7 @@ import ProjectMedia from "../../components/ProjectMedia.astro";
 import { publicProjects } from "../../data/credits";
 import { categoryLabels, workInquiryLabels, workYearLabel } from "../../data/portfolio";
 import { contactInquiryId } from "../../data/site";
+import { isEnglish } from "../../utils/locales";
 
 export async function getStaticPaths() {
   const works = await getCollection("works", ({ data }) => data.case_study && data.verification === "verified");
@@ -26,15 +27,20 @@ const source = `src/content/works/${data.slug}.md`;
 const isSelectedWorks = data.page_type === "selected-works";
 const roles = workCredit?.roles.length ? workCredit.roles : [...new Set(data.selected_works.flatMap((item) => item.role?.split(" · ") ?? []))];
 const isGalangal = data.slug === "galangal-lemongrass-poppies";
+const isPeninsula = data.slug === "peninsula-system";
+const showEnglish = isEnglish(Astro.url.pathname);
 const isAfterSwipingRight = data.slug === "after-swiping-right";
 const roleAfterIntro = isGalangal || isAfterSwipingRight;
-const showHeaderPoster = Boolean(data.hero_image) && roleAfterIntro;
+const hero = showEnglish && roleAfterIntro ? data.gallery[0] : undefined;
+const heroImage = hero?.src || data.hero_image;
+const showHeaderPoster = Boolean(heroImage) && roleAfterIntro;
 ---
-<BaseLayout title={`${data.title}｜申承羲 Manfred Sun`} description={data.summary || `申承羲 Manfred Sun 的作品：${data.title}。`} canonicalPath={`/works/${data.slug}/`} image={data.hero_image || data.cover}>
+<BaseLayout title={`${data.title}｜申承羲 Manfred Sun`} description={data.summary || `申承羲 Manfred Sun 的作品：${data.title}。`} canonicalPath={`/works/${data.slug}/`} image={heroImage || (showEnglish && (isPeninsula || data.slug === "useless-youth") ? data.gallery[1]?.src : data.cover)}>
   <article class="case-study shell">
     <header class:list={["case-study__header", { "case-study__header--poster": showHeaderPoster }]}>
-      {showHeaderPoster && data.hero_image && <figure class="case-study__poster"><img src={sitePath(data.hero_image)} alt={data.hero_alt || data.title} width={isAfterSwipingRight ? 1206 : 1080} height={isAfterSwipingRight ? 1606 : 1080} fetchpriority="high" /></figure>}
+      {showHeaderPoster && heroImage && <figure class="case-study__poster"><img src={sitePath(heroImage)} alt={hero?.alt || data.hero_alt || data.title} width={hero?.width || (isAfterSwipingRight ? 1206 : 1080)} height={hero?.height || (isAfterSwipingRight ? 1606 : 1080)} fetchpriority="high" /></figure>}
       <div class="case-study__heading">
+      {hero && data.hero_image && <a class="text-link" href={sitePath(data.hero_image)}>View original poster ↗</a>}
       {roles.length > 0 && !roleAfterIntro && <p class="case-study__role"><span>我的職務</span> {roles.map(roleLabel).join(" · ")}</p>}
       <p class="eyebrow">{categoryLabels[data.category]}</p>
       <h1 class="display">{data.title}</h1>
@@ -75,7 +81,11 @@ const showHeaderPoster = Boolean(data.hero_image) && roleAfterIntro;
       <Copy collection="workCopy" name={`${data.slug}/description`} title="作品描述" class="case-study__section prose" />
       <Copy collection="workCopy" name={`${data.slug}/architecture`} title="專案架構" class="case-study__section prose" />
       <Copy collection="workCopy" name={`${data.slug}/concept`} title="創作概念" class="case-study__section prose" fallback={data.concept} />
-      <Copy collection="workCopy" name={`${data.slug}/sound-language`} title="音樂與聲音語言" class="case-study__section prose" fallback={data.sound_language} />
+      {showEnglish && isGalangal && <section id="music-design" class="case-study__section prose">
+        <h2>Music Design</h2>
+        <p>Recurring motifs thread the narrative across shifting timelines, evolving from regional acoustic instruments and vocals into lush orchestral textures and synthesizers. During rehearsals, I fine-tuned cue transitions and calibrated the sonic balance between score, dialogue, and sound effects.</p>
+      </section>}
+      <Copy collection="workCopy" name={`${data.slug}/sound-language`} id={showEnglish && isPeninsula ? "music-design" : undefined} title={showEnglish && isPeninsula ? "Music Design" : "音樂與聲音語言"} class="case-study__section prose" fallback={data.sound_language} />
       <Copy collection="workCopy" name={`${data.slug}/process`} title="製作過程" class="case-study__section prose" fallback={data.process} />
       <ProjectMedia work={work} />
       {credits.length ? <section id="production-credits" class="case-study__section" aria-label="製作名單"><h2>製作名單</h2><ul class="case-study__list">

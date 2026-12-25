@@ -51,6 +51,21 @@ test("English credit roles stay on one line in narrow two-column layouts", async
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
+test("English music credits use localized names and consolidate arrangement roles", async ({ page }) => {
+  await page.goto("/manfredsun-personal-page/en/music-portfolio/");
+  const song = page.locator("[data-music-card]").filter({
+    has: page.getByRole("heading", { name: "Tomorrow the Pain Will Pause" }),
+  });
+  await expect(song.locator(".music-card__role")).toContainText("Arrangement & String Arrangement");
+  await expect(song.locator(".music-card__tags")).toHaveCount(0);
+  const arrangement = song.locator(".music-card__credits div").filter({ has: page.locator("dt", { hasText: /^Arrangement$/ }) });
+  await expect(arrangement.locator("dd")).toHaveText("Manfred Sun");
+  await expect(page.getByText("JL (Li Guan-Jie)", { exact: true }).first()).toBeVisible();
+  await expect(page.locator(".music-card--album")).toContainText("Audio Technical Direction");
+  await expect(page.getByRole("link", { name: "Full production credits" }))
+    .toHaveAttribute("href", /\/en\/works\/sunset-yuki-law\/#production-credits$/);
+});
+
 for (const width of [375, 768, 1440]) {
   test(`layout and accessibility at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

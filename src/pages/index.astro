@@ -24,7 +24,7 @@ const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: showEnglish ? site.alternate_name : site.name,
-  alternateName: showEnglish ? site.name : site.alternate_name,
+  ...(showEnglish ? {} : { alternateName: site.alternate_name }),
   ...(socialLinks.length ? { sameAs: socialLinks.map((link) => link.url) } : {}),
   jobTitle: ["作曲", "編曲", "音樂製作", "劇場音樂與聲音設計"].map((role) => showEnglish ? english(role) : role),
   homeLocation: [
@@ -43,7 +43,7 @@ const personSchema = {
       <div class="hero__identity">
         <p class="hero__kicker">{site.roles}</p>
         <h1 id="hero-title">
-          <span class="hero__chinese" lang="zh-Hant">{site.name}</span>
+          {!showEnglish && <span class="hero__chinese" lang="zh-Hant">{site.name}</span>}
           <span class="hero__english">{site.alternate_name}</span>
         </h1>
         <p class="hero__role">{site.theatre_role}</p>

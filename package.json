@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "pretest": "astro build",
-    "test": "playwright test"
+    "test": "playwright test",
+    "pdf:portfolio:en": "npm run build && node scripts/export-english-portfolio.mjs"
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",

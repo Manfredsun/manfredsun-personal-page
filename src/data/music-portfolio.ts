@@ -33,6 +33,16 @@ const workTags: Record<string, string[]> = {
   "mu-luo": ["弦樂編曲"],
 };
 
+export function musicPortfolioCredits(work: { roles: string[]; tags: string[] }, english: boolean) {
+  const combinesArrangement = english && work.roles.includes("編曲") && work.tags.includes("弦樂編曲");
+  if (!combinesArrangement) return { roles: work.roles, tags: work.tags };
+
+  return {
+    roles: work.roles.map((role) => role === "編曲" ? "編曲及弦樂編曲" : role),
+    tags: work.tags.filter((tag) => tag !== "弦樂編曲"),
+  };
+}
+
 const selected = new Set([
   "jacky-fcy-heart-destruction", "jacky-fcy-ming-ri-ju-tong", "jacky-fcy-mo-shi-hua-huo",
   "jacky-fcy-zheng-dang-shi-jie", "wo-xiang-chi-xiao-ye", "jacky-fcy-lian-ai-yuan-wu-qu",

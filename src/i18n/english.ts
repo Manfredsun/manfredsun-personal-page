@@ -1,11 +1,23 @@
 import catalog from "./en.json";
+import creditNames from "../data/english-credit-names.json";
 
 const entries = new Map(Object.entries(catalog));
+const names = new Map(Object.entries(creditNames));
+const namePattern = new RegExp([...names.keys()].sort((a, b) => b.length - a.length).join("|"), "g");
+const englishList = new Intl.ListFormat("en-US", { type: "conjunction" });
+
+function localizeCredits(value: string): string {
+  const credits = value.split("、").map((name) => name
+    .replace(namePattern, (match) => names.get(match)!)
+    .replace("（泰國華人移民二代）", " (second-generation Thai Chinese)")
+    .replace("（緬甸華人移民二代）", " (second-generation Burmese Chinese)"));
+  return credits.some((credit) => /\p{Script=Han}/u.test(credit)) ? credits.join("、") : englishList.format(credits);
+}
 
 export function english(value: string): string {
   const text = value.trim().replace(/\s+/g, " ");
   const translated = entries.get(text);
-  if (translated !== undefined) return translated;
+  if (translated !== undefined) return localizeCredits(translated);
 
   const titleSuffix = "｜申承羲 Manfred Sun";
   if (text.endsWith(titleSuffix)) return `${english(text.slice(0, -titleSuffix.length))} | Manfred Sun`;
@@ -26,5 +38,6 @@ export function english(value: string): string {
   if (count) return `${count[1]} ${({段影片:"videos",件作品:"works",份樂譜:"scores"} as const)[count[2] as "段影片" | "件作品" | "份樂譜"]}`;
   const date = text.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日$/);
   if (date) return new Intl.DateTimeFormat("en", {dateStyle:"long", timeZone:"UTC"}).format(new Date(Date.UTC(+date[1], +date[2] - 1, +date[3])));
-  return text === "。" ? "." : value;
+  if (text === "。") return ".";
+  return /[\p{Script=Han}、]/u.test(text) ? localizeCredits(text) : value;
 }

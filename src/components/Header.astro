@@ -30,7 +30,7 @@ const currentPath = pagePath(Astro.url.pathname);
   </nav>
 
   <div class="header-actions">
-  <a class="language-link" href={languageHref} lang={english ? "zh-Hant" : "en"} hreflang={english ? "zh-Hant" : "en"} data-language-switch>{english ? "繁體中文" : "English"}</a>
+  <a class="language-link" href={languageHref} lang="en" hreflang={english ? "zh-Hant" : "en"} data-language-switch>{english ? "Traditional Chinese" : "English"}</a>
   <button
     class="menu-button"
     type="button"

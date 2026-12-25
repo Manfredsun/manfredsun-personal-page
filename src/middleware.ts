@@ -4,7 +4,7 @@ import { english } from "./i18n/english";
 import { isEnglish, localPageLink } from "./utils/locales";
 
 const localizedAttributes = new Set([
-  "alt", "aria-label", "title", "data-title", "data-description",
+  "alt", "aria-label", "title", "label", "data-title", "data-description",
   "data-menu-open-label", "data-menu-close-label",
 ]);
 
@@ -20,6 +20,10 @@ function localize(node: DefaultTreeAdapterTypes.Node) {
     const alternate = node.attrs.some(({name}) => name === "data-language-switch");
     if (alternate) return;
     for (const attr of node.attrs) {
+      if (attr.name === "data-roles") attr.value = attr.value.split("|").map(english).join("|");
+      if (attr.name === "data-score-format" || (node.tagName === "option" && attr.name === "value")) {
+        attr.value = english(attr.value);
+      }
       if (localizedAttributes.has(attr.name)) attr.value = english(attr.value);
       if (node.tagName === "a" && attr.name === "href") attr.value = localPageLink(attr.value);
       if (node.tagName === "meta" && attr.name === "content") {

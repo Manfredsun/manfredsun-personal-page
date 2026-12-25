@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { isEnglish } from "../utils/locales";
 import scores from "../data/sheet-music.json";
 import { scoreFormatLabels, instrumentLabels } from "../data/ui";
 const formats = [...new Set(scores.map((score) => score.format))];
@@ -17,7 +18,7 @@ const ensembles: Record<string, string> = { Band: "樂隊", Solo: "獨奏", "Two
     <div class="scores__toolbar">
       <label for="score-format">樂譜類型</label>
       <select id="score-format"><option value="all">全部類型</option>{formats.map((format) => <option value={format}>{scoreFormatLabels[format] || format}</option>)}</select>
-      <p role="status" aria-live="polite" data-score-count>共 {scores.length} 份樂譜</p>
+      <p role="status" aria-live="polite" data-score-count data-count-template={isEnglish(Astro.url.pathname) ? "{count} scores" : "共 {count} 份樂譜"}>共 {scores.length} 份樂譜</p>
     </div>
     <div class="scores__grid">
       {scores.map((score) => <article class="score" data-score-format={score.format} data-score-id={score.id}>
@@ -32,14 +33,14 @@ const ensembles: Record<string, string> = { Band: "樂隊", Solo: "獨奏", "Two
 <script>
   const filter = document.querySelector<HTMLSelectElement>("#score-format");
   const cards = [...document.querySelectorAll<HTMLElement>("[data-score-format]")];
-  const count = document.querySelector("[data-score-count]");
+  const count = document.querySelector<HTMLElement>("[data-score-count]");
   filter?.addEventListener("change", () => {
     let visible = 0;
     for (const card of cards) {
       card.hidden = filter.value !== "all" && card.dataset.scoreFormat !== filter.value;
       if (!card.hidden) visible++;
     }
-    if (count) count.textContent = document.documentElement.lang === "en" ? `${visible} ${visible === 1 ? "score" : "scores"}` : `共 ${visible} 份樂譜`;
+    if (count) count.textContent = visible === 1 && document.documentElement.lang === "en" ? "1 score" : count.dataset.countTemplate!.replace("{count}", String(visible));
   });
 </script>
 <style>

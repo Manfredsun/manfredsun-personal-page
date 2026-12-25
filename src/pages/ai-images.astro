@@ -3,6 +3,7 @@ import { ui } from "../data/ui";
 import { sitePath } from "../utils/paths";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
+import { isEnglish } from "../utils/locales";
 // Add future images here in the order they should appear in the gallery.
 const images = [
   { file: "57500", title: "AI MV 動畫生成", description: "使用 AI 生成新海誠風格的畫面，並使用實景參考。", alt: "車站大廳裡，一位背著背包的女子站在人群中", width: 1344, height: 768 },
@@ -12,7 +13,7 @@ const images = [
   { file: "57503", title: "AI MV 動畫生成", description: "使用 AI 生成新海誠風格的畫面，並使用實景參考。", alt: "車廂內顯示萬華、台北及松山的電子站牌", width: 1344, height: 768 },
   { file: "57497", title: "NTFS Editor 圖示設計", description: "應用程式圖示設計。", alt: "以手繪水彩風格呈現的外接硬碟圖示", width: 1024, height: 1024 },
   { file: "ships", title: "AI 遊戲素材生成", description: "使用 AI 生成遊戲素材畫面。", alt: "四艘橙色球形飛船的插畫", width: 903, height: 218 },
-];
+].filter((image) => !isEnglish(Astro.url.pathname) || image.file !== "57503");
 ---
 
 <BaseLayout title="AI 圖像｜申承羲 Manfred Sun" description="申承羲 Manfred Sun 的 AI 圖像作品選集。" canonicalPath="/ai-images/">

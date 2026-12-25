@@ -1,4 +1,5 @@
 ---
+import { isEnglish } from "../utils/locales";
 import { sitePath } from "../utils/paths";
 import type { CollectionEntry } from "astro:content";
 import EmptySlot from "./EmptySlot.astro";
@@ -17,12 +18,16 @@ const { works, compact = false, home = false } = Astro.props;
 <ol class:list={["work-list", { "work-list--compact": compact, "work-list--home": home }]}>
   {works.map((work) => {
     const { data } = work;
+    const still = isEnglish(Astro.url.pathname) && data.cover
+      ? data.gallery.find((item) => item.src.includes("/stills/") || item.src.includes("peninsula-live-"))
+      : undefined;
+    const cover = still?.src || (isEnglish(Astro.url.pathname) && data.slug === "useless-youth" ? undefined : data.cover);
     const roles = publicRoles(work);
     const yearLabel = workYearLabel(data);
     const link = data.case_study && data.verification === "verified";
     return <li
       id={data.slug}
-      class:list={["work-row", { "work-row--has-home-cover": home && Boolean(data.cover) }]}
+      class:list={["work-row", { "work-row--has-home-cover": home && Boolean(cover) }]}
       data-category={data.category}
     >
       {link ? <a href={sitePath(`/works/${data.slug}/`)}>
@@ -33,24 +38,24 @@ const { works, compact = false, home = false } = Astro.props;
           {yearLabel && <span>{yearLabel}</span>}
         </span>
         <span class="work-row__title">
-          {!home && data.cover && <img class="work-row__cover" src={sitePath(data.cover)} alt={data.cover_alt || data.title} width="960" height="600" loading="lazy" decoding="async" />}
+          {!home && cover && <img class="work-row__cover" src={sitePath(cover)} alt={still?.alt || data.cover_alt || data.title} width="960" height="600" loading="lazy" decoding="async" />}
           {data.title}
         </span>
-        {home && data.cover && (
+        {home && cover && (
           <span class="work-row__media">
-            <img class="work-row__cover" src={sitePath(data.cover)} alt={data.cover_alt || data.title} width="960" height="600" loading="lazy" decoding="async" />
+            <img class="work-row__cover" src={sitePath(cover)} alt={still?.alt || data.cover_alt || data.title} width="960" height="600" loading="lazy" decoding="async" />
           </span>
         )}
         <span class="work-row__arrow" aria-hidden="true">↗</span>
       </a> : <div class="work-row__static">
         <span class="work-row__spine"><span>{categoryLabels[data.category]}</span>{roles.length > 0 && <span>{roles.join(" · ")}</span>}</span>
         <span class="work-row__title">
-          {!home && data.cover && <img class="work-row__cover" src={sitePath(data.cover)} alt={data.cover_alt || data.title} width="960" height="600" loading="lazy" decoding="async" />}
+          {!home && cover && <img class="work-row__cover" src={sitePath(cover)} alt={still?.alt || data.cover_alt || data.title} width="960" height="600" loading="lazy" decoding="async" />}
           {data.title}
         </span>
-        {home && data.cover && (
+        {home && cover && (
           <span class="work-row__media">
-            <img class="work-row__cover" src={sitePath(data.cover)} alt={data.cover_alt || data.title} width="960" height="600" loading="lazy" decoding="async" />
+            <img class="work-row__cover" src={sitePath(cover)} alt={still?.alt || data.cover_alt || data.title} width="960" height="600" loading="lazy" decoding="async" />
           </span>
         )}
       </div>}

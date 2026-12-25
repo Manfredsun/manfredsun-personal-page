@@ -7,14 +7,17 @@ interface Props { work: CollectionEntry<"works">; }
 const { work } = Astro.props;
 const { data } = work;
 const isPerformanceGallery = data.slug === "after-swiping-right" || data.slug === "galangal-lemongrass-poppies";
+const originalArt = isEnglish(Astro.url.pathname) ? data.gallery.filter((item) => /poster|system-promo|duckbill-mission\/01\./.test(item.src)) : [];
+const gallery = data.gallery.filter((item, index) => !originalArt.includes(item) && !(isEnglish(Astro.url.pathname) && isPerformanceGallery && index === 0));
 const galleryTitle = isPerformanceGallery
   ? (isEnglish(Astro.url.pathname) ? "Performance" : "劇照")
   : "作品圖片";
 ---
 {data.gallery.length > 0 ? <section class="project-media" aria-label={galleryTitle}>
   <h2>{galleryTitle}</h2><div class="project-gallery">
-    {data.gallery.map((item) => <figure><img src={sitePath(item.src)} alt={item.alt} width={item.width || 1600} height={item.height || 1000} loading="lazy" decoding="async" />{item.caption && <figcaption>{item.caption}</figcaption>}</figure>)}
+    {gallery.map((item) => <figure><img src={sitePath(item.src)} alt={item.alt} width={item.width || 1600} height={item.height || 1000} loading="lazy" decoding="async" />{item.caption && <figcaption>{item.caption}</figcaption>}</figure>)}
   </div>
+  {originalArt.map((item) => <a class="text-link" href={sitePath(item.src)}><span>{item.alt}</span> ↗</a>)}
 </section> : <EmptySlot label="作品圖片" source={`src/content/works/${data.slug}.md → gallery`} />}
 {data.media.length > 0 ? <section class="project-media" aria-labelledby="project-media-title">
   <h2 id="project-media-title">聆聽與觀看</h2>
