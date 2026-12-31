@@ -37,6 +37,10 @@ export const serviceDetails: Record<string, {
         label: "林道明《動與靜的對話》",
         path: "/works/lin-dao-ming-graduation-2026/",
       },
+      {
+        label: "榮耀基金會讀劇匯《On Air》",
+        path: "/works/on-air-2026/",
+      },
     ],
   },
   "services/theatre-video": {
