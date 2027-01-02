@@ -68,9 +68,15 @@ test("mobile visitors can view custom quotes and arrangement examples and reach 
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", title);
   const arrangement = page.locator(".service-card").first();
   await expect(arrangement.getByRole("heading", { name: "編曲", exact: true })).toBeVisible();
-  for (const name of ["編曲", "詞曲創作", "樂譜製作"]) {
+  for (const name of ["編曲", "詞曲創作"]) {
     const card = page.locator(".service-card").filter({ has: page.getByRole("heading", { name, exact: true }) });
     await expect(card.locator(".service-price")).toHaveText("個別報價");
+  }
+  const scoreCard = page.locator(".service-card").filter({ has: page.getByRole("heading", { name: "樂譜製作", exact: true }) });
+  await expect(scoreCard.locator(".service-price")).toHaveText("NT$600 起（客製採譜）");
+  await expect(scoreCard.locator(".service-tiers li")).toHaveCount(4);
+  for (const tier of ["NT$600 起", "NT$1,200 起", "NT$1,800 起", "NT$4,800 起"]) {
+    await expect(scoreCard).toContainText(tier);
   }
   await expect(arrangement.locator(".service-delivery dd")).toHaveText("編曲音檔");
   await expect(page.getByRole("link", { name: /查看完整價目表/ })).toHaveCount(0);

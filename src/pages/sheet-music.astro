@@ -1,63 +1,266 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { isEnglish } from "../utils/locales";
-import scores from "../data/sheet-music.json";
+import { sitePath } from "../utils/paths";
+import { contactInquiryId } from "../data/site";
+import { transcriptionPricing, transcriptionPricingNote } from "../data/services";
+import scoresData from "../data/sheet-music.json";
 import { scoreFormatLabels, instrumentLabels } from "../data/ui";
+
+interface ScoreItem {
+  id: string;
+  title: string;
+  format: string;
+  instruments: string[];
+  ensemble: string;
+  url: string;
+  status: string;
+  verifiedOn: string;
+  listingPage: number;
+  note?: string;
+}
+
+const scores = scoresData as ScoreItem[];
 const formats = [...new Set(scores.map((score) => score.format))];
+const instrumentOrder = ["Piano", "Bass Guitar", "Drum", "Electric Guitar", "Acoustic Guitar", "Ukulele", "Vocal", "Melody"];
+const presentInstruments = new Set(scores.flatMap((score) => score.instruments));
+const instruments = [
+  ...instrumentOrder.filter((instrument) => presentInstruments.has(instrument)),
+  ...[...presentInstruments].filter((instrument) => !instrumentOrder.includes(instrument)),
+];
 const ensembles: Record<string, string> = { Band: "樂隊", Solo: "獨奏", "Two Pianos": "雙鋼琴" };
+const contactPath = sitePath(`/contact/#${contactInquiryId}`);
 ---
-<BaseLayout title="樂譜作品｜申承羲 Manfred Sun" description="申承羲 Manfred Sun 的打譜作品集，涵蓋流行曲與爵士樂；前往 Music5 查看及購買樂譜。" canonicalPath="/sheet-music/">
+<BaseLayout
+  title="樂譜作品｜申承羲 Manfred Sun"
+  description="瀏覽申承羲（Manfred Sun）製作的流行曲與爵士樂譜，支援按樂器與類型篩選鋼琴譜、貝斯譜、爵士鼓譜與和弦譜並於 MyMusic5 購買；另提供 Patreon 原創音樂教材與客製採譜服務。"
+  canonicalPath="/sheet-music/"
+>
   <section class="page-hero shell">
     <p class="eyebrow">採譜與樂譜製作</p>
     <h1 class="display">樂譜作品</h1>
-    <p class="page-hero__lede">以流行曲與爵士樂為主的打譜作品集。</p>
-    <p class="score-intro">主要類型包括旋律與和弦譜、和弦譜、總譜、和弦分析及獨奏採譜。以下收錄已在 Music5 公開上架的作品，樂譜查看與購買請前往各商品頁面。</p>
-    <a class="text-link" href="https://www.mymusic5.com/manfredsun" target="_blank" rel="noopener noreferrer">瀏覽 Music5 創作者頁面 ↗</a>
+    <p class="page-hero__lede">以流行曲與爵士樂為主的單曲樂譜作品集，另提供 Patreon 原創音樂教材與客製採譜服務。</p>
+    <p class="score-intro">單曲樂譜涵蓋旋律與和弦譜、和弦譜、總譜、鋼琴伴奏譜、樂器分譜及獨奏採譜。以下收錄已在 MyMusic5 公開上架的作品，樂譜查看與購買請前往各商品頁面。</p>
+    <div class="score-hero__actions">
+      <a class="button button--primary" href="https://www.mymusic5.com/manfredsun" target="_blank" rel="noopener noreferrer">瀏覽 MyMusic5 創作者頁面 <span aria-hidden="true">↗</span></a>
+      <a class="text-link" href="#custom-transcription">客製採譜起步價 <span aria-hidden="true">↓</span></a>
+    </div>
   </section>
-  <section class="scores shell" aria-label="Music5 樂譜作品集">
+
+  <section class="score-callout shell" aria-labelledby="patreon-materials-title">
+    <div class="score-callout__box">
+      <div class="score-callout__copy">
+        <p class="eyebrow">原創教學教材</p>
+        <h2 id="patreon-materials-title">原創音樂教材（Patreon）</h2>
+        <p>除了於 MyMusic5 販售的單曲樂譜，申承羲亦於 Patreon 推出原創音樂與編曲教學教材，適合想系統化練習鋼琴伴奏、和聲與編曲實戰的學習者。</p>
+      </div>
+      <div class="score-callout__action">
+        <a class="button" href="https://www.patreon.com/cw/manfredsun" target="_blank" rel="noopener noreferrer">前往 Patreon 瀏覽原創教材 <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="scores shell" aria-label="MyMusic5 樂譜作品集">
     <div class="scores__toolbar">
-      <label for="score-format">樂譜類型</label>
-      <select id="score-format"><option value="all">全部類型</option>{formats.map((format) => <option value={format}>{scoreFormatLabels[format] || format}</option>)}</select>
+      <div class="scores__control">
+        <label for="score-format">樂譜類型</label>
+        <select id="score-format"><option value="all">全部類型</option>{formats.map((format) => <option value={format}>{scoreFormatLabels[format] || format}</option>)}</select>
+      </div>
+      <div class="scores__control">
+        <label for="score-instrument">樂器</label>
+        <select id="score-instrument"><option value="all">全部樂器</option>{instruments.map((instrument) => <option value={instrument}>{instrumentLabels[instrument] || instrument}</option>)}</select>
+      </div>
       <p role="status" aria-live="polite" data-score-count data-count-template={isEnglish(Astro.url.pathname) ? "{count} scores" : "共 {count} 份樂譜"}>共 {scores.length} 份樂譜</p>
+      <button type="button" class="scores__reset" data-score-reset hidden>重設篩選</button>
     </div>
     <div class="scores__grid">
-      {scores.map((score) => <article class="score" data-score-format={score.format} data-score-id={score.id}>
+      {scores.map((score) => <article class="score" data-score-format={score.format} data-score-instruments={score.instruments.join("|")} data-score-id={score.id}>
         <p class="eyebrow">{scoreFormatLabels[score.format] || score.format}</p>
         <h2>{score.title}</h2>
         <dl><div><dt>樂器</dt><dd>{score.instruments.map((instrument) => instrumentLabels[instrument] || instrument).join(" · ")}</dd></div><div><dt>編制</dt><dd>{ensembles[score.ensemble] || score.ensemble}</dd></div></dl>
-        <a class="button" href={score.url} target="_blank" rel="noopener noreferrer" aria-label={`在 Music5 查看樂譜：${score.title}（新分頁）`}>在 Music5 查看樂譜 <span aria-hidden="true">↗</span></a>
+        {score.note && <p class="score__note">{score.note}</p>}
+        <a class="button" href={score.url} target="_blank" rel="noopener noreferrer" aria-label={`在 MyMusic5 查看樂譜：${score.title}（新分頁）`}>在 MyMusic5 查看樂譜 <span aria-hidden="true">↗</span></a>
       </article>)}
+    </div>
+    <p class="scores__empty" data-score-empty hidden>沒有符合條件的樂譜，請嘗試調整篩選條件或洽詢客製採譜。</p>
+  </section>
+
+  <section id="custom-transcription" class="custom-transcription shell" aria-labelledby="custom-transcription-title">
+    <div class="custom-transcription__box">
+      <div class="custom-transcription__header">
+        <p class="eyebrow">客製採譜服務</p>
+        <h2 id="custom-transcription-title">客製採譜起步價</h2>
+        <p>找不到需要的現成樂譜或編制？可委託客製採譜。{transcriptionPricingNote}其餘音樂製作服務維持個別報價。</p>
+      </div>
+      <ul class="pricing-grid" aria-label="客製採譜起步價">
+        {transcriptionPricing.map((tier) => (
+          <li class="pricing-card">
+            <span class="pricing-card__label">{tier.label}</span>
+            <strong class="pricing-card__price">{tier.price}</strong>
+          </li>
+        ))}
+      </ul>
+      <div class="custom-transcription__actions">
+        <a class="button button--primary" href={contactPath}>洽詢客製採譜 <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href={sitePath("/services/#service-list")}>查看全部合作服務 <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
     </div>
   </section>
 </BaseLayout>
 <script>
-  const filter = document.querySelector<HTMLSelectElement>("#score-format");
+  const formatFilter = document.querySelector<HTMLSelectElement>("#score-format");
+  const instrumentFilter = document.querySelector<HTMLSelectElement>("#score-instrument");
   const cards = [...document.querySelectorAll<HTMLElement>("[data-score-format]")];
   const count = document.querySelector<HTMLElement>("[data-score-count]");
-  filter?.addEventListener("change", () => {
+  const empty = document.querySelector<HTMLElement>("[data-score-empty]");
+  const reset = document.querySelector<HTMLButtonElement>("[data-score-reset]");
+
+  function applyFilters() {
+    const selectedFormat = formatFilter?.value ?? "all";
+    const selectedInstrument = instrumentFilter?.value ?? "all";
     let visible = 0;
     for (const card of cards) {
-      card.hidden = filter.value !== "all" && card.dataset.scoreFormat !== filter.value;
+      const formatMatch = selectedFormat === "all" || card.dataset.scoreFormat === selectedFormat;
+      const cardInstruments = card.dataset.scoreInstruments?.split("|") ?? [];
+      const instrumentMatch = selectedInstrument === "all" || cardInstruments.includes(selectedInstrument);
+      card.hidden = !(formatMatch && instrumentMatch);
       if (!card.hidden) visible++;
     }
-    if (count) count.textContent = visible === 1 && document.documentElement.lang === "en" ? "1 score" : count.dataset.countTemplate!.replace("{count}", String(visible));
+    if (count) {
+      count.textContent = visible === 1 && document.documentElement.lang === "en"
+        ? "1 score"
+        : count.dataset.countTemplate!.replace("{count}", String(visible));
+    }
+    if (empty) empty.hidden = visible > 0;
+    if (reset) reset.hidden = selectedFormat === "all" && selectedInstrument === "all";
+  }
+
+  formatFilter?.addEventListener("change", applyFilters);
+  instrumentFilter?.addEventListener("change", applyFilters);
+  reset?.addEventListener("click", () => {
+    if (formatFilter) formatFilter.value = "all";
+    if (instrumentFilter) instrumentFilter.value = "all";
+    applyFilters();
   });
 </script>
 <style>
   .score-intro { max-width: 48rem; margin-block: 1.5rem; color: var(--muted-ink); line-height: 1.7; }
-  .text-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
-  .scores { padding-block: 3rem 7rem; }
-  .scores__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding-bottom: 2rem; }
+  .score-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: .5rem; }
+  .text-link { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; font-weight: 700; }
+  .score-callout { padding-block-start: clamp(2.5rem, 5vw, 4rem); }
+  .score-callout__box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 2.5rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border: 1px solid var(--separator);
+    border-inline-start: 3px solid var(--accent);
+    background: var(--surface);
+  }
+  .score-callout__copy { max-width: 46rem; min-width: 0; }
+  .score-callout__copy h2 {
+    margin: .5rem 0 .75rem;
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .score-callout__copy p:last-child { margin: 0; color: var(--muted-ink); line-height: 1.7; }
+  .score-callout__action { flex-shrink: 0; max-width: 100%; }
+  .score-callout__action .button { max-width: 100%; white-space: normal; }
+  .scores { padding-block: 3rem clamp(3.5rem, 7vw, 5.5rem); scroll-margin-top: var(--header-height); }
+  .scores__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding-bottom: 2rem; }
+  .scores__control { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; max-width: 100%; }
   select { max-width: 100%; min-height: 2.75rem; padding: .5rem 1rem; font: inherit; color: var(--ink); background: var(--canvas); border: 1px solid var(--separator); }
-  .scores__toolbar p { color: var(--muted-ink); }
+  .scores__toolbar p { margin: 0; color: var(--muted-ink); }
+  .scores__reset {
+    min-height: 2.75rem;
+    padding: .5rem 1rem;
+    border: 1px solid var(--separator);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: .9375rem;
+    font-weight: 650;
+  }
+  .scores__reset:hover { background: var(--ink); color: var(--canvas); }
   .scores__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--separator); border: 1px solid var(--separator); }
   .score { display: flex; flex-direction: column; align-items: start; min-width: 0; padding: clamp(1.5rem, 3vw, 3rem); background: var(--canvas); }
   .score[hidden] { display: none; }
   .score .eyebrow { margin: 0; }
   .score h2 { margin: 1rem 0 1.5rem; font-family: var(--serif); font-size: clamp(1.5rem, 3vw, 2.4rem); line-height: 1.2; overflow-wrap: anywhere; }
-  dl { margin: 0 0 2rem; color: var(--muted-ink); line-height: 1.7; }
+  dl { margin: 0 0 1.5rem; color: var(--muted-ink); line-height: 1.7; }
   dl div { display: flex; gap: 1rem; } dt { flex-shrink: 0; } dd { margin: 0; overflow-wrap: anywhere; }
+  .score__note {
+    margin: 0 0 1.5rem;
+    padding: .65rem .85rem;
+    border-inline-start: 2px solid var(--accent);
+    background: var(--surface);
+    color: var(--muted-ink);
+    font-size: .9375rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
   .score .button { margin-top: auto; max-width: 100%; white-space: normal; }
-  @media(max-width: 64rem) { .scores__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media(max-width: 42rem) { .scores__grid { grid-template-columns: minmax(0, 1fr); } }
+  .scores__empty {
+    margin: 2rem 0 0;
+    padding: 1.5rem;
+    border: 1px solid var(--separator);
+    background: var(--surface);
+    color: var(--muted-ink);
+  }
+  .custom-transcription { padding-block: 0 clamp(4.5rem, 9vw, 7rem); scroll-margin-top: var(--header-height); }
+  .custom-transcription__box {
+    padding: clamp(1.5rem, 3.5vw, 3rem);
+    border: 1px solid var(--separator);
+    background: color-mix(in srgb, var(--surface), var(--accent) 4%);
+  }
+  .custom-transcription__header { max-width: 48rem; }
+  .custom-transcription__header h2 {
+    margin: .5rem 0 .75rem;
+    font-family: var(--serif);
+    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  .custom-transcription__header p:last-child { margin: 0; color: var(--muted-ink); line-height: 1.7; }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pricing-card {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--separator);
+    border-block-start: 2px solid var(--accent);
+    background: var(--surface);
+    overflow-wrap: anywhere;
+  }
+  .pricing-card__label { font-weight: 650; line-height: 1.4; }
+  .pricing-card__price {
+    margin-top: auto;
+    color: var(--accent);
+    font-family: var(--serif);
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .custom-transcription__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+  @media(max-width: 64rem) {
+    .scores__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media(max-width: 42rem) {
+    .scores__grid, .pricing-grid { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>

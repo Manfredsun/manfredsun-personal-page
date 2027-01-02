@@ -9,10 +9,16 @@ socials:
     url: "https://www.youtube.com/channel/UCgYOh3P4p4ufZaBJ9CQVU9g"
   - label: "Linktree"
     url: "https://linktr.ee/manfredsun"
+same_as:
+  - "https://www.patreon.com/cw/manfredsun"
+  - "https://www.mymusic5.com/manfredsun"
+  - "https://github.com/Manfredsun"
 social_image: ""
 social_image_alt: ""
 name: "申承羲"
 alternate_name: "Manfred Sun"
+alternate_names:
+  - "鍵申教練"
 location: "香港／台灣"
 roles: "作曲 · 編曲 · 音樂製作"
 theatre_role: "劇場音樂與聲音設計"

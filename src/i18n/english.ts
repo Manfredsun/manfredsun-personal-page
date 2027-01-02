@@ -22,7 +22,8 @@ export function english(value: string): string {
   const titleSuffix = "｜申承羲 Manfred Sun";
   if (text.endsWith(titleSuffix)) return `${english(text.slice(0, -titleSuffix.length))} | Manfred Sun`;
   if (text.startsWith("播放 ") && text.endsWith(" 影片")) return `Play ${english(text.slice(3, -3))}`;
-  if (text.startsWith("在 Music5 查看樂譜：")) return `View ${english(text.slice("在 Music5 查看樂譜：".length, -"（新分頁）".length))} on Music5 (opens in a new tab)`;
+  if (text.startsWith("在 MyMusic5 查看樂譜：")) return `View ${english(text.slice("在 MyMusic5 查看樂譜：".length, -"（新分頁）".length))} on MyMusic5 (opens in a new tab)`;
+  if (text.startsWith("在 Music5 查看樂譜：")) return `View ${english(text.slice("在 Music5 查看樂譜：".length, -"（新分頁）".length))} on MyMusic5 (opens in a new tab)`;
   if (text.startsWith("電子郵件 · ")) return text.replace("電子郵件", "Email");
   if (text.startsWith("放大圖片：")) return `Enlarge image: ${english(text.slice("放大圖片：".length))}`;
   if (text.startsWith("：")) return `: ${english(text.slice(1))}`;

@@ -14,7 +14,7 @@
   },
   {
     "id": "486052",
-    "title": "Plastic Love (Chord Chart ) - Mariya Takeuchi",
+    "title": "Plastic Love (Chord Chart) - Mariya Takeuchi",
     "format": "Chord Chart",
     "instruments": [
       "Piano"
@@ -27,7 +27,7 @@
   },
   {
     "id": "352445",
-    "title": "Lulu (Drumset) - Mrs Green Lulu",
+    "title": "Lulu (Drumset) - Mrs. GREEN APPLE",
     "format": "樂器分譜",
     "instruments": [
       "Drum"
@@ -40,7 +40,7 @@
   },
   {
     "id": "352446",
-    "title": "Lulu (Bass) - Mrs Green Lulu",
+    "title": "Lulu (Bass) - Mrs. GREEN APPLE",
     "format": "樂器分譜",
     "instruments": [
       "Bass Guitar"
@@ -53,7 +53,7 @@
   },
   {
     "id": "352444",
-    "title": "Lulu (Piano) - Mrs Green Lulu",
+    "title": "Lulu (Piano) - Mrs. GREEN APPLE",
     "format": "樂器分譜",
     "instruments": [
       "Piano"
@@ -72,6 +72,7 @@
       "Piano"
     ],
     "ensemble": "Band",
+    "note": "樂團鋼琴聲部，前 16 小節為休止。",
     "url": "https://www.mymusic5.com/manfredsun/348850",
     "status": "public",
     "verifiedOn": "2026-11-01",
@@ -248,7 +249,7 @@
     "title": "戀愛腦之死 Bass - 陳健安",
     "format": "樂器分譜",
     "instruments": [
-      "Electric Guitar"
+      "Bass Guitar"
     ],
     "ensemble": "Band",
     "url": "https://www.mymusic5.com/manfredsun/297392",

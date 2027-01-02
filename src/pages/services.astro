@@ -34,8 +34,21 @@ const showEnglish = isEnglish(Astro.url.pathname);
         return (
           <article class="service-card">
             <h3>{service.data.title}</h3>
-            <p class="service-price">個別報價</p>
+            <p class="service-price">{details?.priceLabel ?? "個別報價"}</p>
             <Copy name={service.id} label={service.data.title} class="service-summary" />
+            {details?.pricingTiers && (
+              <div class="service-pricing">
+                <ul class="service-tiers" aria-label="客製採譜起步價">
+                  {details.pricingTiers.map((tier) => (
+                    <li>
+                      <span>{tier.label}</span>
+                      <strong>{tier.price}</strong>
+                    </li>
+                  ))}
+                </ul>
+                {details.pricingNote && <p class="service-pricing-note">{details.pricingNote}</p>}
+              </div>
+            )}
             {details && <dl class="service-delivery">
               <dt>可交付內容</dt>
               <dd>{details.deliverables}</dd>
@@ -53,7 +66,7 @@ const showEnglish = isEnglish(Astro.url.pathname);
     <div class="services-terms">
       <h2 id="service-terms-title">報價與交期</h2>
       <dl>
-        <div><dt>報價</dt><dd>按委託內容及工作量個別報價。</dd></div>
+        <div><dt>報價</dt><dd>客製採譜提供公開起步價，其餘服務按委託內容及工作量個別報價。</dd></div>
         <div><dt>交期</dt><dd>按製作內容及工作量確認。</dd></div>
         <div><dt>合作前確認</dt><dd>修改次數、交付格式及付款安排。</dd></div>
       </dl>
@@ -99,6 +112,20 @@ const showEnglish = isEnglish(Astro.url.pathname);
   .service-card :global(.service-summary) { color: var(--muted-ink); margin-top: .75rem; }
   .service-card :global(.service-summary p) { margin: 0; }
   .service-price { margin: .75rem 0 0; color: var(--accent); font-weight: 700; }
+  .service-pricing { margin-top: 1rem; }
+  .service-tiers { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--separator); }
+  .service-tiers li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .25rem .75rem;
+    padding-block: .55rem;
+    border-bottom: 1px solid var(--separator);
+    font-size: .9375rem;
+  }
+  .service-tiers strong { color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .service-pricing-note { margin: .6rem 0 0; color: var(--muted-ink); font-size: .875rem; }
   .service-delivery { margin: auto 0 0; padding-top: 1.25rem; }
   .service-delivery dt { border-top: 1px solid var(--separator); padding-top: .85rem; }
   .service-delivery dd, .services-terms dd { margin: 0; color: var(--muted-ink); }

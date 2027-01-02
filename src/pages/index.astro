@@ -4,7 +4,7 @@ import { sitePath } from "../utils/paths";
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import Copy from "../components/Copy.astro";
-import { site, socialLinks } from "../data/site";
+import { personAlternateNames, sameAsLinks, site } from "../data/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import WorkList from "../components/WorkList.astro";
 import heroImage from "../assets/manfred-live.jpeg";
@@ -24,8 +24,8 @@ const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: showEnglish ? site.alternate_name : site.name,
-  ...(showEnglish ? {} : { alternateName: site.alternate_name }),
-  ...(socialLinks.length ? { sameAs: socialLinks.map((link) => link.url) } : {}),
+  ...(showEnglish ? {} : { alternateName: personAlternateNames.length > 1 ? personAlternateNames : site.alternate_name }),
+  ...(sameAsLinks.length ? { sameAs: sameAsLinks } : {}),
   jobTitle: ["作曲", "編曲", "音樂製作", "劇場音樂與聲音設計"].map((role) => showEnglish ? english(role) : role),
   homeLocation: [
     { "@type": "Place", name: "Hong Kong" },

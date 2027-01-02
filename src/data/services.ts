@@ -2,7 +2,19 @@ import { getCollection } from "astro:content";
 
 export const arrangementServiceId = "services/arrangement";
 
+export const transcriptionPricing = [
+  { label: "和弦譜 Chord Chart", price: "NT$600 起" },
+  { label: "主旋律和弦譜 Lead Sheet", price: "NT$1,200 起" },
+  { label: "單一樂器逐音採譜", price: "NT$1,800 起" },
+  { label: "全樂團逐音採譜", price: "NT$4,800 起" },
+] as const;
+
+export const transcriptionPricingNote = "實際費用視曲長與複雜度微調。";
+
 export const serviceDetails: Record<string, {
+  priceLabel?: string;
+  pricingTiers?: ReadonlyArray<{ label: string; price: string }>;
+  pricingNote?: string;
   deliverables: string;
   examples?: { label: string; path: string; description?: string }[];
 }> = {
@@ -54,6 +66,9 @@ export const serviceDetails: Record<string, {
     deliverables: "完成清理、音量平衡或混音的音檔",
   },
   "services/score-preparation": {
+    priceLabel: "NT$600 起（客製採譜）",
+    pricingTiers: transcriptionPricing,
+    pricingNote: transcriptionPricingNote,
     deliverables: "總譜、分譜、和弦譜或主旋律譜",
     examples: [{ label: "查看樂譜作品", path: "/sheet-music/" }],
   },

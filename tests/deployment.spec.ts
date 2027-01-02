@@ -34,6 +34,12 @@ test("subpath navigation, metadata, image and audio resolve", async ({ page, req
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `${origin}${base}/`);
   const structured = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() || "{}");
   expect(structured.url).toBe(`${origin}${base}/`);
+  expect(structured.alternateName).toEqual(expect.arrayContaining(["Manfred Sun", "鍵申教練"]));
+  expect(structured.sameAs).toEqual(expect.arrayContaining([
+    "https://www.patreon.com/cw/manfredsun",
+    "https://www.mymusic5.com/manfredsun",
+    "https://github.com/Manfredsun",
+  ]));
   const hero = page.locator(".hero img");
   await expect.poll(() => hero.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", new RegExp(`^${origin}${base}/`));
